@@ -8,7 +8,7 @@ Necesitás [Docker con Compose v2](https://docs.docker.com/compose/install/). No
 
 ### Con la imagen lista, sin compilar
 
-Cuando el paquete `ghcr.io/chitolabs/amigosecreto:1.0.0` esté publicado y sea público, descargá solo el YAML en una carpeta nueva:
+La imagen `ghcr.io/chitolabs/amigosecreto:1.0.1` admite **x86-64 (`linux/amd64`) y ARM64 (`linux/arm64/v8`)**. Docker elige la variante automáticamente. Descargá solo el YAML en una carpeta nueva:
 
 ```sh
 mkdir AmigoSecreto
@@ -17,7 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/ChitoLabs/AmigoSecreto/main/compose
 docker compose up -d --wait
 ```
 
-Si GHCR devuelve `denied`, usá la instalación desde el código que sigue hasta que el paquete sea público.
+Si ya instalaste `1.0.0`, actualizá el YAML en el mismo directorio y ejecutá `docker compose up -d --wait`. Si usás Portainer, cambiá la etiqueta a `1.0.1` y volvé a desplegar tu stack sin cambiar el volumen. ARM de 32 bits no está incluido.
 
 ### Desde el código fuente
 
