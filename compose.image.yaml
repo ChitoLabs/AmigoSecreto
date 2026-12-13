@@ -1,0 +1,20 @@
+services:
+  amigo-secreto:
+    image: ghcr.io/chitolabs/amigosecreto:1.0.0
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:8081:8081"
+    volumes:
+      - exchange-data:/app/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8081/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+volumes:
+  exchange-data:

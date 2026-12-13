@@ -4,7 +4,24 @@ Organizá un intercambio de regalos sin pedir cuentas ni correos. La persona que
 
 ## Instalar con Docker
 
-Necesitás [Git](https://git-scm.com/downloads) y [Docker con Compose v2](https://docs.docker.com/compose/install/). No hace falta instalar Node.js en el servidor.
+Necesitás [Docker con Compose v2](https://docs.docker.com/compose/install/). No hace falta instalar Node.js en el servidor.
+
+### Con la imagen lista, sin compilar
+
+Cuando el paquete `ghcr.io/chitolabs/amigosecreto:1.0.0` esté publicado y sea público, descargá solo el YAML en una carpeta nueva:
+
+```sh
+mkdir AmigoSecreto
+cd AmigoSecreto
+curl -fsSL https://raw.githubusercontent.com/ChitoLabs/AmigoSecreto/main/compose.image.yaml -o compose.yaml
+docker compose up -d --wait
+```
+
+Si GHCR devuelve `denied`, usá la instalación desde el código que sigue hasta que el paquete sea público.
+
+### Desde el código fuente
+
+Para compilar la imagen vos mismo, necesitás también [Git](https://git-scm.com/downloads):
 
 ```sh
 git clone https://github.com/ChitoLabs/AmigoSecreto.git
@@ -42,7 +59,7 @@ Para volver al panel, elegí **Acceder a un intercambio existente** y usá tu c�
 
 - La app guarda los datos en SQLite, en `/app/data/amigo.sqlite`, dentro del volumen de Compose `exchange-data`. Detener o recrear el contenedor con el mismo proyecto de Compose no elimina el volumen. **No ejecutes `docker compose down -v`** si querés conservarlo.
 - Hacé un respaldo del volumen antes del sorteo y antes de actualizar. Para copiar los archivos de SQLite sin escrituras concurrentes, detené primero el servicio con `docker compose stop` y respaldá el volumen completo. Después podés volver a iniciarlo con `docker compose start`.
-- Para actualizar una instalación desde el repositorio: `git pull` y `docker compose up -d --build --wait` (con la misma configuración de `BIND_HOST`). No compartas el respaldo: contiene códigos y datos privados de los intercambios.
+- Para actualizar desde el código: `git pull` y `docker compose up -d --build --wait`. Para actualizar desde la imagen: descargá el YAML de la versión nueva y ejecutá `docker compose up -d --wait`. En ambos casos usá el mismo directorio de Compose y la misma configuración de `BIND_HOST`. No compartas el respaldo: contiene códigos y datos privados de los intercambios.
 
 ## Desarrollo y pruebas
 

@@ -1,0 +1,34 @@
+name: Publish container image
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'ChitoLabs/AmigoSecreto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/chitolabs/amigosecreto:1.0.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --tag "$IMAGE" .
+      - name: Verify the image
+        run: |
+          container=$(docker run --rm --detach --read-only --tmpfs /app/data:uid=1000,gid=1000,mode=0700 "$IMAGE")
+          trap 'docker stop "$container" >/dev/null' EXIT
+          timeout 20 bash -c 'until docker exec "$1" node -e "fetch(\"http://127.0.0.1:8081/health\").then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"; do sleep 1; done' _ "$container"
+      - name: Push to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker push "$IMAGE"
